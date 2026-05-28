@@ -1,0 +1,52 @@
+# PowerSync sync streams (Edition 3) for the maptest project.
+#
+# This file is the source of truth -- copy it into PowerSync Cloud:
+#   Instance -> Sync Rules -> paste & deploy.
+#
+# Every stream is owner-scoped (`owner_id = auth.user_id()`), which mirrors
+# the RLS policies in `supabase/schema.sql`. Keep the column lists here in
+# sync with `lib/powersync/schema.dart` -- adding a column to one without the
+# other is the most common cause of sync errors that retain WAL.
+#
+# IMPORTANT: every column listed here MUST exist on the matching Postgres
+# table AND be included in the `powersync` publication (it is, by default,
+# because the publication is FOR TABLE not FOR TABLE ... WITH columns).
+
+config:
+  edition: 3
+
+streams:
+  my_rounds:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, course_id, course_name, played_at, total_throws, created_at
+        FROM rounds
+        WHERE owner_id = auth.user_id()
+
+  my_scores:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, round_id, hole_number, throws, created_at
+        FROM scores
+        WHERE owner_id = auth.user_id()
+
+  my_courses:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, name, hole_count, center_lng, center_lat, created_at
+        FROM courses
+        WHERE owner_id = auth.user_id()
+
+  my_holes:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, course_id, hole_number, start_lng, start_lat, end_lng, end_lat, created_at
+        FROM holes
+        WHERE owner_id = auth.user_id()
+
+  my_hole_boundaries:
+    auto_subscribe: true
+    queries:
+      - SELECT id, owner_id, course_id, hole_id, vertex_index, lng, lat, created_at
+        FROM hole_boundary_points
+        WHERE owner_id = auth.user_id()
